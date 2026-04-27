@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>자료구조 코드 빈칸 학습</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== CSS 변수 (라이트 / 다크 모드) ===== */
+    :root {
+      --bg-main: #f0f2f7;
+      --bg-panel: #ffffff;
+      --bg-sidebar: #1e2130;
+      --bg-code: #1e1e2e;
+      --bg-code-line: #252535;
+      --text-main: #1a1d2e;
+      --text-sub: #5a6072;
+      --text-code: #cdd6f4;
+      --text-sidebar: #cdd6f4;
+      --accent: #7c6af7;
+      --accent2: #38bdf8;
+      --correct: #22c55e;
+      --wrong: #ef4444;
+      --border: #e2e6f0;
+      --input-bg: #2e2e4a;
+      --input-border: #555580;
+      --input-focus: #7c6af7;
+      --btn-bg: #7c6af7;
+      --btn-text: #fff;
+      --tab-active: #7c6af7;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    body.dark {
+      --bg-main: #13131f;
+      --bg-panel: #1a1a2e;
+      --bg-sidebar: #0f0f1a;
+      --bg-code: #12121c;
+      --bg-code-line: #1a1a28;
+      --text-main: #e8eaf6;
+      --text-sub: #8892a4;
+      --border: #2a2a44;
+      --shadow: 0 4px 24px rgba(0,0,0,0.32);
+    }
+
+    /* ===== 기본 리셋 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* ===== 레이아웃 ===== */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr 280px;
+      grid-template-rows: 56px 1fr;
+      min-height: 100vh;
+    }
+
+    /* ===== 헤더 ===== */
+    .header {
+      grid-column: 1 / -1;
+      background: var(--bg-sidebar);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+      z-index: 10;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #cdd6f4;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .header-logo span { color: var(--accent); }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .dark-btn {
+      background: #2d2d48;
+      border: none;
+      color: #cdd6f4;
+      border-radius: 8px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      transition: background 0.2s;
+    }
+    .dark-btn:hover { background: #3d3d60; }
+    .lang-toggle {
+      display: flex;
+      background: #2d2d48;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #8892a4;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      transition: all 0.2s;
+    }
+    .lang-btn.active { background: var(--accent); color: #fff; }
+
+    /* ===== 사이드바 (단원 목록) ===== */
+    .sidebar {
+      background: var(--bg-sidebar);
+      padding: 20px 0;
+      overflow-y: auto;
+      border-right: 1px solid rgba(255,255,255,0.05);
+    }
+    .sidebar-title {
+      color: #8892a4;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0 18px 12px;
+    }
+    .unit-btn {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text-sidebar);
+      text-align: left;
+      padding: 10px 18px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .unit-btn:hover { background: rgba(124,106,247,0.12); color: #fff; }
+    .unit-btn.active {
+      background: rgba(124,106,247,0.18);
+      border-left-color: var(--accent);
+      color: #fff;
+      font-weight: 500;
+    }
+    .unit-badge {
+      margin-left: auto;
+      background: #2d2d48;
+      color: #8892a4;
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: 10px;
+    }
+    .unit-btn.active .unit-badge { background: rgba(124,106,247,0.3); color: var(--accent); }
+
+    /* ===== 메인 코드 영역 ===== */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .question-header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .q-num {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .q-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      flex: 1;
+    }
+    .q-desc {
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    /* ===== 코드 에디터 영역 ===== */
+    .code-area {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-code);
+      position: relative;
+    }
+    .code-editor-header {
+      background: #181825;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border-bottom: 1px solid #2a2a3e;
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #ff5f57; }
+    .dot-y { background: #febc2e; }
+    .dot-g { background: #28c840; }
+    .editor-tab {
+      margin-left: 12px;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 3px 14px;
+      border-radius: 4px 4px 0 0;
+    }
+    .code-body {
+      padding: 16px 0;
+      counter-reset: line-num;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      line-height: 1.8;
+    }
+    .code-line {
+      display: flex;
+      align-items: center;
+      padding: 0 20px 0 0;
+      min-height: 1.8em;
+      transition: background 0.1s;
+    }
+    .code-line:hover { background: var(--bg-code-line); }
+    .line-num {
+      color: #4a4a6a;
+      min-width: 42px;
+      text-align: right;
+      padding-right: 18px;
+      user-select: none;
+      font-size: 0.78rem;
+    }
+    .code-content {
+      color: var(--text-code);
+      white-space: pre;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0;
+    }
+
+    /* ===== 빈칸 input ===== */
+    .blank-input {
+      background: var(--input-bg);
+      border: 1.5px solid var(--input-border);
+      border-radius: 4px;
+      color: #cdd6f4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      padding: 1px 6px;
+      outline: none;
+      min-width: 60px;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      vertical-align: middle;
+      display: inline-block;
+    }
+    .blank-input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 2px rgba(124,106,247,0.25);
+    }
+    .blank-input.correct {
+      border-color: var(--correct) !important;
+      background: rgba(34,197,94,0.12) !important;
+      color: #86efac !important;
+    }
+    .blank-input.wrong {
+      border-color: var(--wrong) !important;
+      background: rgba(239,68,68,0.12) !important;
+      color: #fca5a5 !important;
+    }
+
+    /* ===== 하단 버튼 영역 ===== */
+    .action-bar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #6a58e0; }
+    .btn-secondary { background: var(--bg-main); color: var(--text-main); border: 1.5px solid var(--border); }
+    .btn-secondary:hover { background: var(--border); }
+    .btn-ghost { background: transparent; color: var(--text-sub); border: 1.5px solid var(--border); }
+    .btn-ghost:hover { background: var(--bg-main); color: var(--text-main); }
+    .btn-success { background: #166534; color: #86efac; }
+    .btn-danger { background: #7f1d1d; color: #fca5a5; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .spacer { flex: 1; }
+    .copy-btn {
+      background: #2d2d48;
+      color: #8892a4;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { background: #3d3d60; color: #cdd6f4; }
+
+    /* ===== 우측 패널 ===== */
+    .right-panel {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 점수 카드 */
+    .score-card {
+      background: linear-gradient(135deg, #2d1f6e, #1a2a4a);
+      border-radius: 12px;
+      padding: 16px;
+      color: #fff;
+      text-align: center;
+    }
+    .score-label { font-size: 0.7rem; color: #a0aec0; margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+    .score-value { font-size: 2.2rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .score-sub { font-size: 0.78rem; color: #94a3b8; margin-top: 4px; }
+    .progress-bar-wrap { background: rgba(255,255,255,0.1); border-radius: 999px; height: 6px; margin-top: 10px; overflow: hidden; }
+    .progress-bar { background: linear-gradient(90deg, #7c6af7, #38bdf8); height: 100%; border-radius: 999px; transition: width 0.4s; }
+
+    /* 섹션 제목 */
+    .panel-section-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    /* 힌트 / 정답 박스 */
+    .hint-box, .answer-box {
+      background: var(--bg-main);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      border: 1.5px solid var(--border);
+    }
+    .hint-box.visible { border-color: #fbbf24; color: #d97706; background: rgba(251,191,36,0.07); }
+    .answer-box.visible { border-color: var(--correct); color: var(--correct); background: rgba(34,197,94,0.07); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+
+    /* 틀린 문제 목록 */
+    .wrong-list { display: flex; flex-direction: column; gap: 6px; }
+    .wrong-item {
+      background: rgba(239,68,68,0.08);
+      border: 1.5px solid rgba(239,68,68,0.25);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: #fca5a5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wrong-item button {
+      background: rgba(239,68,68,0.2);
+      border: none;
+      color: #fca5a5;
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    .wrong-item button:hover { background: rgba(239,68,68,0.4); }
+    .empty-state { color: var(--text-sub); font-size: 0.82rem; text-align: center; padding: 10px 0; }
+
+    /* 시작 화면 */
+    #start-screen {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      min-height: calc(100vh - 56px);
+    }
+    .start-title { font-size: 2rem; font-weight: 700; text-align: center; margin-bottom: 10px; }
+    .start-title span { color: var(--accent); }
+    .start-desc { color: var(--text-sub); text-align: center; margin-bottom: 40px; font-size: 0.95rem; }
+    .unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; width: 100%; max-width: 820px; }
+    .unit-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 16px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .unit-card:hover { border-color: var(--accent); background: rgba(124,106,247,0.06); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .unit-card .icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .unit-card .q-count { font-size: 0.72rem; color: var(--text-sub); margin-top: 4px; }
+
+    /* 토스트 */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: #1e2130; color: #cdd6f4;
+      padding: 12px 22px; border-radius: 10px;
+      font-size: 0.88rem; z-index: 999;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      opacity: 0; transform: translateY(10px);
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* 신택스 컬러 */
+    .kw { color: #cba6f7; } /* keyword */
+    .fn { color: #89b4fa; } /* function */
+    .tp { color: #a6e3a1; } /* type */
+    .cm { color: #6272a4; font-style: italic; } /* comment */
+    .st { color: #f38ba8; } /* string */
+    .nm { color: #fab387; } /* number */
+    .op { color: #89dceb; } /* operator */
+
+    /* 스크롤바 스타일 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #3d3d60; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #5a5a80; }
+
+    /* 반응형 조정 */
+    @media (max-width: 1100px) {
+      .app-layout { grid-template-columns: 180px 1fr 240px; }
+    }
+    @media (max-width: 850px) {
+      .app-layout { grid-template-columns: 1fr; grid-template-rows: 56px auto 1fr; }
+      .right-panel { display: none; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================== HTML 구조 ===================== -->
+<div class="app-layout" id="app">
+
+  <!-- 헤더 -->
+  <header class="header">
+    <div class="header-logo">
+      <span>{ }</span> 자료구조 <span>빈칸 학습</span>
+    </div>
+    <div class="header-actions">
+      <!-- 언어 선택 토글 -->
+      <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-c" onclick="switchLang('c')">C 언어</button>
+        <button class="lang-btn" id="btn-py" onclick="switchLang('py')">Python</button>
+      </div>
+      <!-- 다크모드 토글 -->
+      <button class="dark-btn" onclick="toggleDark()" id="dark-toggle">🌙 다크모드</button>
+    </div>
+  </header>
+
+  <!-- 시작 화면 -->
+  <div id="start-screen">
+    <div class="start-title">자료구조 코드 <span>빈칸 학습</span></div>
+    <div class="start-desc">시험에 나올 만한 핵심 코드를 빈칸으로 채우며 연습해보세요.</div>
+    <div class="unit-grid" id="unit-grid">
+      <!-- 단원 카드는 JS로 렌더링 -->
+    </div>
+  </div>
+
+  <!-- 학습 화면 (처음엔 숨김) -->
+  <div id="study-screen" style="display:contents;">
+    <!-- 왼쪽: 단원 목록 사이드바 -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-title">단원 선택</div>
+      <div id="sidebar-units"></div>
+    </nav>
+
+    <!-- 가운데: 코드 문제 영역 -->
+    <div class="main-area">
+      <!-- 문제 상단 정보 -->
+      <div class="question-header">
+        <span class="q-num" id="q-num">Q1 / 2</span>
+        <div>
+          <div class="q-title" id="q-title">문제 제목</div>
+          <div class="q-desc" id="q-desc">문제 설명</div>
+        </div>
+      </div>
+
+      <!-- VS Code 스타일 코드 에디터 -->
+      <div class="code-area">
+        <div class="code-editor-header">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <div class="editor-tab" id="editor-tab">main.c</div>
+          <div style="margin-left:auto;">
+            <button class="copy-btn" onclick="copyCode()">📋 복사</button>
+          </div>
+        </div>
+        <div class="code-body" id="code-body">
+          <!-- 코드 라인은 JS로 렌더링 -->
+        </div>
+      </div>
+
+      <!-- 하단 버튼 바 -->
+      <div class="action-bar">
+        <button class="btn btn-ghost" onclick="prevQ()">◀ 이전</button>
+        <button class="btn btn-ghost" onclick="nextQ()">다음 ▶</button>
+        <button class="btn btn-secondary" onclick="resetQ()">↺ 다시 풀기</button>
+        <div class="spacer"></div>
+        <button class="btn btn-primary" onclick="grade()">✓ 채점하기</button>
+        <button class="btn btn-ghost" id="hint-btn" onclick="toggleHint()" style="display:none;">💡 힌트</button>
+        <button class="btn btn-ghost" id="answer-btn" onclick="toggleAnswer()" style="display:none;">📖 정답 보기</button>
+      </div>
+    </div>
+
+    <!-- 우측 패널 -->
+    <div class="right-panel">
+      <!-- 정답률 카드 -->
+      <div class="score-card">
+        <div class="score-label">전체 정답률</div>
+        <div class="score-value" id="score-display">0%</div>
+        <div class="score-sub" id="score-sub">0 / 0 문제 정답</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="score-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- 힌트 영역 -->
+      <div>
+        <div class="panel-section-title">💡 힌트</div>
+        <div class="hint-box" id="hint-box">채점 후 오답이 있으면 힌트 버튼이 나타납니다.</div>
+      </div>
+
+      <!-- 정답 영역 -->
+      <div>
+        <div class="panel-section-title">✅ 정답</div>
+        <div class="answer-box" id="answer-box">채점 후 정답 보기 버튼을 누르세요.</div>
+      </div>
+
+      <!-- 틀린 문제 목록 -->
+      <div>
+        <div class="panel-section-title">❌ 틀린 문제</div>
+        <div class="wrong-list" id="wrong-list">
+          <div class="empty-state">아직 틀린 문제가 없어요!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .app-layout -->
+
+<!-- 토스트 알림 -->
+<div class="toast" id="toast"></div>
+
+<!-- ===================== JavaScript ===================== -->
+<script>
+/*
+ * ============================================================
+ *  자료구조 빈칸 학습 사이트 - 메인 스크립트
+ *  
+ *  구조:
+ *    1. 문제 데이터 (PROBLEMS)
+ *    2. 상태 변수
+ *    3. 렌더링 함수
+ *    4. 채점 & 힌트 함수
+ *    5. 이동 & UI 함수
+ * ============================================================
+ */
+
+/* ============================================================
+   1. 문제 데이터
+   
+   ★ 새 문제 추가 방법:
+     PROBLEMS 객체에 단원 key가 있으면 배열에 push,
+     없으면 새로운 key로 추가하세요.
+   
+   각 문제 객체 구조:
+   {
+     title: "문제 제목",
+     desc: "문제 설명",
+     c: {
+       code: [ 코드 라인 배열 ],   // 각 라인은 문자열 or 빈칸 객체 배열
+       blanks: [ { answer, hint } ]  // 빈칸 정답 & 힌트
+     },
+     py: {
+       code: [ ... ],
+       blanks: [ ... ]
+     }
+   }
+   
+   코드 라인 형식:
+     - 문자열  → 그대로 출력 (신택스 하이라이팅 자동 적용)
+     - "__BLANK__" → 빈칸 input으로 변환 (blanks 배열 순서대로 매칭)
+   ============================================================ */
+
+// ★★★ 여기에 문제 추가하면 됨 ★★★
+const PROBLEMS = {
+
+  // ===================== 이진 탐색 트리 =====================
+  "이진 탐색 트리": [
+    {
+      title: "BST 삽입 (insert)",
+      desc: "이진 탐색 트리에 노드를 삽입하는 재귀 함수입니다.",
+      c: {
+        code: [
+          "TreeNode* insert(TreeNode* root, int key) {",
+          "    if (root == __BLANK__) {",
+          "        TreeNode* temp = (TreeNode*)malloc(__BLANK__);",
+          "        temp->data = key;",
+          "        temp->left = temp->right = __BLANK__;",
+          "        return temp;",
+          "    }",
+          "    if (key < __BLANK__) {",
+          "        root->left = insert(root->left, key);",
+          "    }",
+          "    else if (key > root->data) {",
+          "        __BLANK__ = insert(root->right, key);",
+          "    }",
+          "    return root;",
+          "}",
+        ],
+        blanks: [
+          { answer: "NULL",               hint: "트리가 비어있는지 확인합니다." },
+          { answer: "sizeof(TreeNode)",   hint: "새 노드의 메모리 크기를 계산합니다." },
+          { answer: "NULL",               hint: "새 노드는 자식이 없는 단말노드입니다." },
+          { answer: "root->data",         hint: "삽입 키와 현재 노드의 값을 비교합니다." },
+          { answer: "root->right",        hint: "큰 값은 오른쪽으로 내려갑니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def insert(root, key):",
+          "    if root is __BLANK__:",
+          "        return TreeNode(key)",
+          "    if key > __BLANK__:",
+          "        root.right = insert(root.right, key)",
+          "    elif key < root.data:",
+          "        root.left = __BLANK__(root.left, key)",
+          "    return root",
+        ],
+        blanks: [
+          { answer: "None",       hint: "파이썬에서 비어있음을 나타냅니다." },
+          { answer: "root.data",  hint: "현재 노드의 데이터와 비교합니다." },
+          { answer: "insert",     hint: "같은 함수를 재귀 호출합니다." },
+        ]
+      }
+    },
+    {
+      title: "BST 탐색 (search)",
+      desc: "이진 탐색 트리에서 특정 키를 탐색하는 함수입니다.",
+      c: {
+        code: [
+          "TreeNode* search(TreeNode* root, int key) {",
+          "    if (root == __BLANK__ || root->data == __BLANK__)",
+          "        return root;",
+          "    if (key > root->data) {",
+          "        return search(__BLANK__, key);",
+          "    }",
+          "    else {",
+          "        return search(__BLANK__, key);",
+          "    }",
+          "}",
+        ],
+        blanks: [
+          { answer: "NULL",          hint: "탐색 실패 or 기저 조건." },
+          { answer: "key",           hint: "현재 노드가 찾는 값인지 확인합니다." },
+          { answer: "root->right",   hint: "키가 크면 오른쪽으로 내려갑니다." },
+          { answer: "root->left",    hint: "키가 작으면 왼쪽으로 내려갑니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def search(root, key):",
+          "    if root is None or root.data == __BLANK__:",
+          "        return root",
+          "    if key > root.data:",
+          "        return search(__BLANK__, key)",
+          "    elif key < root.data:",
+          "        return search(__BLANK__, key)",
+        ],
+        blanks: [
+          { answer: "key",         hint: "찾는 값과 현재 노드 값이 같은지 비교합니다." },
+          { answer: "root.right",  hint: "더 큰 값은 오른쪽에 있습니다." },
+          { answer: "root.left",   hint: "더 작은 값은 왼쪽에 있습니다." },
+        ]
+      }
+    },
+    {
+      title: "BST 삭제 (delete)",
+      desc: "이진 탐색 트리에서 노드를 삭제하는 함수입니다. 후계자 노드를 사용합니다.",
+      c: {
+        code: [
+          "TreeNode* delete(TreeNode* root, int key) {",
+          "    if (root == __BLANK__) return NULL;",
+          "    if (key > root->data)",
+          "        root->right = delete(root->right, key);",
+          "    else if (key < root->data)",
+          "        root->left = delete(root->left, key);",
+          "    else {",
+          "        if (root->right == __BLANK__) {",
+          "            TreeNode* temp = root->left;",
+          "            free(root); return temp;",
+          "        } else if (root->left == __BLANK__) {",
+          "            TreeNode* temp = root->right;",
+          "            free(root); return temp;",
+          "        }",
+          "        TreeNode* temp = get_min_node(__BLANK__);",
+          "        root->data = temp->data;",
+          "        root->right = delete(root->right, __BLANK__);",
+          "    }",
+          "    return root;",
+          "}",
+        ],
+        blanks: [
+          { answer: "NULL",          hint: "삭제할 노드를 못 찾은 경우입니다." },
+          { answer: "NULL",          hint: "오른쪽 자식이 없으면 왼쪽 자식으로 대체합니다." },
+          { answer: "NULL",          hint: "왼쪽 자식이 없으면 오른쪽 자식으로 대체합니다." },
+          { answer: "root->right",   hint: "후계자는 오른쪽 서브트리의 최솟값입니다." },
+          { answer: "temp->data",    hint: "후계자 노드를 오른쪽 서브트리에서 삭제합니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def delete(root, key):",
+          "    if root is None:",
+          "        return None",
+          "    if key > root.data:",
+          "        root.right = delete(root.right, key)",
+          "    elif key < root.data:",
+          "        root.left = delete(root.left, key)",
+          "    else:",
+          "        if root.right is __BLANK__:",
+          "            return root.left",
+          "        elif root.left is __BLANK__:",
+          "            return root.right",
+          "        temp = get_min_node(__BLANK__)",
+          "        root.data = __BLANK__",
+          "        root.right = delete(root.right, temp.data)",
+          "    return root",
+        ],
+        blanks: [
+          { answer: "None",       hint: "오른쪽 자식이 없으면 왼쪽으로 대체합니다." },
+          { answer: "None",       hint: "왼쪽 자식이 없으면 오른쪽으로 대체합니다." },
+          { answer: "root.right", hint: "후계자는 오른쪽 서브트리에 있습니다." },
+          { answer: "temp.data",  hint: "후계자 노드의 데이터로 현재 노드를 덮습니다." },
+        ]
+      }
+    },
+  ],
+
+  // ===================== 그래프 인접 행렬 (BFS) =====================
+  "그래프 인접 행렬": [
+    {
+      title: "BFS - 인접 행렬 (bfs_mat)",
+      desc: "인접 행렬을 이용한 너비 우선 탐색(BFS) 함수입니다. 원형 큐를 사용합니다.",
+      c: {
+        code: [
+          "void bfs_mat(GraphType* g, int v) {",
+          "    int w;",
+          "    QueueType q;",
+          "    queue_init(&q);",
+          "    visited[v] = __BLANK__;   // 시작점 방문 표시",
+          "    printf(\"정점 %d -> \", v);",
+          "    enqueue(&q, v);",
+          "    while (!is_empty(&q)) {",
+          "        v = __BLANK__(&q);    // 큐에서 정점 꺼내기",
+          "        for (w = 0; w < g->n; w++) {",
+          "            if (g->adj_mat[v][w] == __BLANK__ && !visited[w]) {",
+          "                visited[w] = TRUE;",
+          "                printf(\"정점 %d -> \", w);",
+          "                __BLANK__(&q, w);  // 인접 정점 큐에 삽입",
+          "            }",
+          "        }",
+          "    }",
+          "}",
+        ],
+        blanks: [
+          { answer: "TRUE",    hint: "방문했음을 표시하는 값입니다." },
+          { answer: "dequeue", hint: "큐의 앞에서 값을 꺼내는 함수입니다." },
+          { answer: "1",       hint: "인접 행렬에서 연결된 상태를 나타냅니다." },
+          { answer: "enqueue", hint: "다음에 방문할 정점을 큐에 넣습니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def BFS_Matrix(vtx, adj, s):",
+          "    n = len(vtx)",
+          "    visited = [__BLANK__] * n",
+          "    Q = queue.Queue()",
+          "    visited[s] = True",
+          "    Q.put(s)",
+          "    while not __BLANK__():",
+          "        s = Q.get()",
+          "        print(vtx[s], end=' ')",
+          "        for v in range(n):",
+          "            if adj[s][v] != 0 and not __BLANK__[v]:",
+          "                visited[v] = True",
+          "                Q.__BLANK__(v)",
+        ],
+        blanks: [
+          { answer: "False",      hint: "처음엔 아무데도 방문하지 않았습니다." },
+          { answer: "Q.empty",    hint: "큐가 비었는지 확인하는 메서드입니다." },
+          { answer: "visited",    hint: "방문 여부를 저장한 리스트입니다." },
+          { answer: "put",        hint: "큐에 값을 넣는 메서드입니다." },
+        ]
+      }
+    },
+    {
+      title: "원형 큐 enqueue/dequeue",
+      desc: "BFS에서 사용하는 원형 큐의 삽입/삭제 함수입니다.",
+      c: {
+        code: [
+          "void enqueue(QueueType* q, int item) {",
+          "    q->rear = (q->rear + __BLANK__) % MAX;",
+          "    q->data[q->rear] = item;",
+          "}",
+          "",
+          "int dequeue(QueueType* q) {",
+          "    q->front = (q->front + __BLANK__) % MAX;",
+          "    return q->data[__BLANK__];",
+          "}",
+          "",
+          "int is_empty(QueueType* q) {",
+          "    return (q->front == __BLANK__);",
+          "}",
+        ],
+        blanks: [
+          { answer: "1",        hint: "rear를 한 칸 앞으로 이동합니다." },
+          { answer: "1",        hint: "front를 한 칸 앞으로 이동합니다." },
+          { answer: "q->front", hint: "이동한 front 위치의 값을 반환합니다." },
+          { answer: "q->rear",  hint: "front와 rear가 같으면 큐가 비어있습니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def enqueue(data):",
+          "    global rear",
+          "    if isFull():",
+          "        print('큐가 포화 상태입니다')",
+          "        return",
+          "    rear = (rear + __BLANK__) % SIZE",
+          "    Queue[rear] = data",
+          "",
+          "def dequeue():",
+          "    global front",
+          "    if isEmpty():",
+          "        print('큐가 공백 상태입니다')",
+          "        return",
+          "    front = (front + __BLANK__) % SIZE",
+          "    delete_data = Queue[__BLANK__]",
+          "    return delete_data",
+        ],
+        blanks: [
+          { answer: "1",      hint: "rear를 한 칸 증가시킵니다." },
+          { answer: "1",      hint: "front를 한 칸 증가시킵니다." },
+          { answer: "front",  hint: "이동한 front 위치의 데이터를 반환합니다." },
+        ]
+      }
+    },
+  ],
+
+  // ===================== 그래프 인접 리스트 (BFS) =====================
+  "그래프 인접 리스트": [
+    {
+      title: "BFS - 인접 리스트 (bfs_list)",
+      desc: "인접 리스트를 이용한 너비 우선 탐색(BFS) 함수입니다.",
+      c: {
+        code: [
+          "void bfs_list(GraphType* g, int v) {",
+          "    GraphNode* w;",
+          "    QueueType q;",
+          "    queue_init(&q);",
+          "    visited[v] = TRUE;",
+          "    printf(\"정점 %d -> \", v);",
+          "    enqueue(&q, v);",
+          "    while (!is_empty(&q)) {",
+          "        v = dequeue(&q);",
+          "        for (w = g->adj_list[v]; w != __BLANK__; w = w->link) {",
+          "            if (!visited[w->__BLANK__]) {",
+          "                visited[w->vertex] = TRUE;",
+          "                printf(\"정점 %d -> \", w->vertex);",
+          "                enqueue(&q, w->__BLANK__);",
+          "            }",
+          "        }",
+          "    }",
+          "}",
+        ],
+        blanks: [
+          { answer: "NULL",    hint: "리스트의 끝을 나타냅니다." },
+          { answer: "vertex",  hint: "현재 리스트 노드가 가리키는 정점 번호입니다." },
+          { answer: "vertex",  hint: "인접 정점 번호를 큐에 넣습니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def BFS_AL(vtx, aList, s):",
+          "    n = len(vtx)",
+          "    visited = [False] * n",
+          "    Q = queue.Queue()",
+          "    visited[s] = True",
+          "    Q.put(s)",
+          "    while not Q.empty():",
+          "        s = Q.__BLANK__()",
+          "        print(vtx[s], end=' ')",
+          "        for v in __BLANK__[s]:",
+          "            if not visited[v]:",
+          "                visited[v] = __BLANK__",
+          "                Q.put(v)",
+        ],
+        blanks: [
+          { answer: "get",     hint: "큐에서 값을 꺼내는 메서드입니다." },
+          { answer: "aList",   hint: "인접 리스트에서 현재 정점의 이웃을 찾습니다." },
+          { answer: "True",    hint: "방문했음을 표시합니다." },
+        ]
+      }
+    },
+    {
+      title: "인접 리스트 간선 삽입 (insert_edge)",
+      desc: "인접 리스트 방식으로 그래프에 간선을 삽입하는 함수입니다.",
+      c: {
+        code: [
+          "void insert_edge(GraphType* g, int u, int v) {",
+          "    GraphNode* node = (GraphNode*)malloc(__BLANK__);",
+          "    node->vertex = v;",
+          "    node->link = g->adj_list[__BLANK__];",
+          "    g->adj_list[u] = __BLANK__;",
+          "}",
+        ],
+        blanks: [
+          { answer: "sizeof(GraphNode)", hint: "새 노드의 메모리 크기를 계산합니다." },
+          { answer: "u",                 hint: "u번 정점의 기존 리스트 첫 번째 노드를 가리킵니다." },
+          { answer: "node",              hint: "새 노드를 리스트의 맨 앞에 연결합니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def insert_edge(lst, u, v):",
+          "    lst[u].__BLANK__(v)   # u -> v 연결",
+          "    lst[v].__BLANK__(u)   # v -> u 연결 (무방향)",
+        ],
+        blanks: [
+          { answer: "append", hint: "파이썬 리스트에 값을 추가하는 메서드입니다." },
+          { answer: "append", hint: "무방향 그래프는 양방향 모두 추가합니다." },
+        ]
+      }
+    },
+  ],
+
+  // ===================== 단순 연결 리스트 =====================
+  "단순 연결 리스트": [
+    {
+      title: "맨 앞에 삽입 (insert_front)",
+      desc: "단순 연결 리스트의 맨 앞에 새 노드를 삽입하는 함수입니다.",
+      c: {
+        code: [
+          "ListNode* insert_front(ListNode* head, int data) {",
+          "    ListNode* new_node = (ListNode*)malloc(__BLANK__);",
+          "    new_node->data = data;",
+          "    new_node->next = __BLANK__;  // 기존 head가 새 노드의 next",
+          "    return __BLANK__;            // 새 노드가 새 head",
+          "}",
+        ],
+        blanks: [
+          { answer: "sizeof(ListNode)", hint: "새 노드의 메모리 크기를 구합니다." },
+          { answer: "head",            hint: "새 노드의 다음은 기존 첫 번째 노드입니다." },
+          { answer: "new_node",        hint: "새 노드가 리스트의 새로운 시작점입니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def insert_front(lst, data):",
+          "    new_node = create_node(data, lst[\"__BLANK__\"])",
+          "    lst[\"head\"] = __BLANK__",
+          "    lst[\"size\"] += 1",
+        ],
+        blanks: [
+          { answer: "head",     hint: "새 노드의 next는 기존 head입니다." },
+          { answer: "new_node", hint: "새 노드를 head로 업데이트합니다." },
+        ]
+      }
+    },
+    {
+      title: "특정 값 뒤에 삽입 (insert_after_value)",
+      desc: "특정 값을 가진 노드 뒤에 새 노드를 삽입하는 함수입니다.",
+      c: {
+        code: [
+          "ListNode* insert_after(ListNode* head, int target, int data) {",
+          "    ListNode* prev = head;",
+          "    while (prev != NULL && prev->data != __BLANK__) {",
+          "        prev = prev->__BLANK__;",
+          "    }",
+          "    if (prev == NULL) return head;",
+          "    ListNode* new_node = (ListNode*)malloc(sizeof(ListNode));",
+          "    new_node->data = data;",
+          "    new_node->next = __BLANK__->next;",
+          "    prev->next = __BLANK__;",
+          "    return head;",
+          "}",
+        ],
+        blanks: [
+          { answer: "target",   hint: "찾고 있는 값과 현재 노드 값을 비교합니다." },
+          { answer: "next",     hint: "다음 노드로 이동합니다." },
+          { answer: "prev",     hint: "새 노드의 next는 기존 prev의 다음 노드입니다." },
+          { answer: "new_node", hint: "prev와 새 노드를 연결합니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def insert_after_value(lst, target_value, data):",
+          "    prev = find_node(lst, __BLANK__)",
+          "    if prev is None:",
+          "        print(f\"{target_value}값을 가진 노드 없음\")",
+          "        return",
+          "    new_node = create_node(data, prev[\"__BLANK__\"])",
+          "    prev[\"next\"] = __BLANK__",
+          "    lst[\"size\"] += 1",
+        ],
+        blanks: [
+          { answer: "target_value", hint: "찾을 값을 인수로 넘깁니다." },
+          { answer: "next",         hint: "새 노드의 next는 prev의 next입니다." },
+          { answer: "new_node",     hint: "prev의 next를 새 노드로 업데이트합니다." },
+        ]
+      }
+    },
+  ],
+
+  // ===================== 원형 연결 리스트 =====================
+  "원형 연결 리스트": [
+    {
+      title: "맨 앞에 삽입 (insert_front)",
+      desc: "원형 연결 리스트의 맨 앞에 새 노드를 삽입합니다.",
+      py: {
+        code: [
+          "def insert_front(lst, data):",
+          "    new_node = create_node(data)",
+          "    if lst[\"head\"] is __BLANK__:",
+          "        lst[\"head\"] = new_node",
+          "        new_node[\"next\"] = new_node  # 자기 자신을 가리킴",
+          "    else:",
+          "        curr = lst[\"head\"]",
+          "        while curr[\"next\"] != lst[\"__BLANK__\"]:",
+          "            curr = curr[\"next\"]",
+          "        curr[\"next\"] = new_node",
+          "        new_node[\"next\"] = __BLANK__[\"head\"]",
+          "        lst[\"head\"] = new_node",
+          "    lst[\"size\"] += 1",
+        ],
+        blanks: [
+          { answer: "None",  hint: "리스트가 비어있는 경우를 확인합니다." },
+          { answer: "head",  hint: "마지막 노드는 head를 가리킵니다. (원형)" },
+          { answer: "lst",   hint: "현재 리스트의 head를 가리킵니다." },
+        ]
+      },
+      c: {
+        code: [
+          "// 원형 연결 리스트 - 맨 앞 삽입",
+          "CListNode* insert_front(CListNode* head, int data) {",
+          "    CListNode* new_node = (CListNode*)malloc(sizeof(CListNode));",
+          "    new_node->data = data;",
+          "    if (head == __BLANK__) {",
+          "        new_node->next = __BLANK__;  // 자기 자신 가리킴",
+          "        return new_node;",
+          "    }",
+          "    CListNode* tail = head;",
+          "    while (tail->next != __BLANK__)",
+          "        tail = tail->next;",
+          "    tail->next = new_node;",
+          "    new_node->next = head;",
+          "    return new_node;",
+          "}",
+        ],
+        blanks: [
+          { answer: "NULL",     hint: "빈 리스트 여부를 확인합니다." },
+          { answer: "new_node", hint: "혼자일 때는 자기 자신을 가리킵니다." },
+          { answer: "head",     hint: "tail->next가 head이면 마지막 노드입니다." },
+        ]
+      }
+    },
+    {
+      title: "맨 뒤에 삽입 (insert_back)",
+      desc: "원형 연결 리스트의 맨 뒤에 새 노드를 삽입합니다.",
+      py: {
+        code: [
+          "def insert_back(lst, data):",
+          "    new_node = create_node(data)",
+          "    if lst[\"head\"] is None:",
+          "        new_node[\"next\"] = __BLANK__",
+          "        lst[\"head\"] = new_node",
+          "    else:",
+          "        curr = lst[\"head\"]",
+          "        while curr[\"next\"] != __BLANK__[\"head\"]:",
+          "            curr = curr[\"next\"]",
+          "        curr[\"next\"] = __BLANK__",
+          "        new_node[\"next\"] = lst[\"head\"]",
+          "    lst[\"size\"] += 1",
+        ],
+        blanks: [
+          { answer: "new_node", hint: "혼자일 때는 자기 자신을 가리킵니다." },
+          { answer: "lst",      hint: "마지막 노드는 head를 가리켜야 합니다." },
+          { answer: "new_node", hint: "tail의 next를 새 노드로 연결합니다." },
+        ]
+      },
+      c: {
+        code: [
+          "// 원형 연결 리스트 - 맨 뒤 삽입",
+          "CListNode* insert_back(CListNode* head, int data) {",
+          "    CListNode* new_node = (CListNode*)malloc(sizeof(CListNode));",
+          "    new_node->data = data;",
+          "    if (head == NULL) {",
+          "        new_node->next = __BLANK__;",
+          "        return new_node;",
+          "    }",
+          "    CListNode* tail = head;",
+          "    while (tail->next != __BLANK__)",
+          "        tail = tail->next;",
+          "    __BLANK__->next = new_node;",
+          "    new_node->next = head;",
+          "    return head;",
+          "}",
+        ],
+        blanks: [
+          { answer: "new_node", hint: "혼자일 때는 자기 자신을 가리킵니다." },
+          { answer: "head",     hint: "tail->next가 head이면 마지막 노드입니다." },
+          { answer: "tail",     hint: "마지막 노드의 next를 새 노드로 연결합니다." },
+        ]
+      }
+    },
+  ],
+
+  // ===================== 이중 연결 리스트 =====================
+  "이중 연결 리스트": [
+    {
+      title: "맨 앞에 삽입 (insert_front)",
+      desc: "이중 연결 리스트의 맨 앞에 새 노드를 삽입합니다.",
+      py: {
+        code: [
+          "def insert_front(lst, data):",
+          "    new_node = create_node(data)",
+          "    if lst[\"head\"] is None:",
+          "        lst[\"head\"] = lst[\"tail\"] = __BLANK__",
+          "    else:",
+          "        new_node[\"next\"] = lst[\"__BLANK__\"]",
+          "        lst[\"head\"][\"prev\"] = __BLANK__",
+          "        lst[\"head\"] = new_node",
+          "    lst[\"size\"] += 1",
+        ],
+        blanks: [
+          { answer: "new_node", hint: "노드가 하나일 때는 head이자 tail입니다." },
+          { answer: "head",     hint: "새 노드의 next는 기존 head입니다." },
+          { answer: "new_node", hint: "기존 head의 prev를 새 노드로 연결합니다." },
+        ]
+      },
+      c: {
+        code: [
+          "void insert_front(DListType* lst, int data) {",
+          "    DNode* new_node = (DNode*)malloc(sizeof(DNode));",
+          "    new_node->data = data;",
+          "    new_node->prev = __BLANK__;",
+          "    if (lst->head == NULL) {",
+          "        new_node->next = NULL;",
+          "        lst->head = lst->tail = __BLANK__;",
+          "    } else {",
+          "        new_node->next = __BLANK__;",
+          "        lst->head->prev = new_node;",
+          "        lst->head = new_node;",
+          "    }",
+          "}",
+        ],
+        blanks: [
+          { answer: "NULL",     hint: "맨 앞 노드의 이전은 없습니다." },
+          { answer: "new_node", hint: "새 노드가 유일한 노드가 됩니다." },
+          { answer: "lst->head",hint: "새 노드의 next는 기존 head입니다." },
+        ]
+      }
+    },
+    {
+      title: "맨 뒤에 삽입 (insert_back)",
+      desc: "이중 연결 리스트의 맨 뒤에 새 노드를 삽입합니다.",
+      py: {
+        code: [
+          "def insert_back(lst, data):",
+          "    new_node = create_node(data)",
+          "    if lst[\"tail\"] is __BLANK__:",
+          "        lst[\"head\"] = lst[\"tail\"] = new_node",
+          "    else:",
+          "        new_node[\"prev\"] = __BLANK__[\"tail\"]",
+          "        lst[\"tail\"][\"next\"] = __BLANK__",
+          "        lst[\"tail\"] = new_node",
+          "    lst[\"size\"] += 1",
+        ],
+        blanks: [
+          { answer: "None",     hint: "리스트가 비어있는 경우입니다." },
+          { answer: "lst",      hint: "새 노드의 prev는 현재 tail입니다." },
+          { answer: "new_node", hint: "기존 tail의 next를 새 노드로 연결합니다." },
+        ]
+      },
+      c: {
+        code: [
+          "void insert_back(DListType* lst, int data) {",
+          "    DNode* new_node = (DNode*)malloc(sizeof(DNode));",
+          "    new_node->data = data;",
+          "    new_node->next = __BLANK__;",
+          "    if (lst->tail == NULL) {",
+          "        new_node->prev = NULL;",
+          "        lst->head = lst->tail = __BLANK__;",
+          "    } else {",
+          "        new_node->prev = __BLANK__;",
+          "        lst->tail->next = new_node;",
+          "        lst->tail = new_node;",
+          "    }",
+          "}",
+        ],
+        blanks: [
+          { answer: "NULL",     hint: "맨 뒤 노드의 다음은 없습니다." },
+          { answer: "new_node", hint: "새 노드가 유일한 노드가 됩니다." },
+          { answer: "lst->tail",hint: "새 노드의 prev는 기존 tail입니다." },
+        ]
+      }
+    },
+  ],
+
+  // ===================== 스택 =====================
+  "스택": [
+    {
+      title: "스택 push",
+      desc: "스택에 데이터를 삽입하는 push 함수입니다.",
+      c: {
+        code: [
+          "#define MAX_STACK 100",
+          "int stack[MAX_STACK];",
+          "int top = -1;",
+          "",
+          "void push(int data) {",
+          "    if (top >= __BLANK__ - 1) {",
+          "        printf(\"스택 포화!\\n\");",
+          "        return;",
+          "    }",
+          "    stack[__BLANK__] = data;",
+          "}",
+        ],
+        blanks: [
+          { answer: "MAX_STACK", hint: "최대 크기와 비교해서 가득 찼는지 확인합니다." },
+          { answer: "++top",     hint: "top을 먼저 올리고 그 위치에 데이터를 넣습니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def push(data, stack, top):",
+          "    if isFull(stack, top):",
+          "        print('스택이 포화 상태입니다')",
+          "        return __BLANK__",
+          "    top += __BLANK__",
+          "    stack[top] = data",
+          "    return top",
+        ],
+        blanks: [
+          { answer: "top",  hint: "포화 상태이면 top을 그대로 반환합니다." },
+          { answer: "1",    hint: "top을 한 칸 증가시킵니다." },
+        ]
+      }
+    },
+    {
+      title: "스택 pop & isFull",
+      desc: "스택에서 데이터를 꺼내는 pop 함수와 포화 상태 확인 함수입니다.",
+      c: {
+        code: [
+          "int isFull() {",
+          "    return (top >= __BLANK__ - 1);",
+          "}",
+          "",
+          "int isEmpty() {",
+          "    return (top == __BLANK__);",
+          "}",
+          "",
+          "int pop() {",
+          "    if (isEmpty()) {",
+          "        printf(\"스택 공백!\\n\");",
+          "        return -1;",
+          "    }",
+          "    return stack[__BLANK__--];",
+          "}",
+        ],
+        blanks: [
+          { answer: "MAX_STACK", hint: "최대 크기보다 크거나 같으면 가득 찼습니다." },
+          { answer: "-1",        hint: "top이 초기값이면 비어있습니다." },
+          { answer: "top",       hint: "현재 top 위치 값을 반환하고 top을 줄입니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def isFull(stack, top):",
+          "    if top >= len(stack) - __BLANK__:",
+          "        return True",
+          "    return False",
+          "",
+          "def isEmpty(top):",
+          "    return top == __BLANK__",
+          "",
+          "def pop(stack, top):",
+          "    if isEmpty(top):",
+          "        print('스택 공백!')",
+          "        return None, top",
+          "    data = stack[__BLANK__]",
+          "    top -= 1",
+          "    return data, top",
+        ],
+        blanks: [
+          { answer: "1",    hint: "top이 마지막 인덱스 이상이면 가득 찼습니다." },
+          { answer: "-1",   hint: "top의 초기값은 -1입니다." },
+          { answer: "top",  hint: "현재 top 위치의 데이터를 꺼냅니다." },
+        ]
+      }
+    },
+  ],
+
+  // ===================== 큐 =====================
+  "큐": [
+    {
+      title: "선형 큐 enqueue/dequeue",
+      desc: "선형 큐에서 데이터를 삽입/삭제하는 함수입니다.",
+      c: {
+        code: [
+          "#define SIZE 5",
+          "int Queue[SIZE];",
+          "int front = -1, rear = -1;",
+          "",
+          "int isFull() { return rear == __BLANK__ - 1; }",
+          "int isEmpty() { return rear == __BLANK__; }",
+          "",
+          "void enqueue(int data) {",
+          "    if (isFull()) { printf(\"포화\\n\"); return; }",
+          "    Queue[__BLANK__] = data;",
+          "}",
+          "",
+          "int dequeue() {",
+          "    if (isEmpty()) { printf(\"공백\\n\"); return -1; }",
+          "    int del = Queue[__BLANK__];",
+          "    Queue[front] = 0;",
+          "    return del;",
+          "}",
+        ],
+        blanks: [
+          { answer: "SIZE",    hint: "rear가 최대 인덱스에 도달하면 포화입니다." },
+          { answer: "front",   hint: "front와 rear가 같으면 공백입니다." },
+          { answer: "++rear",  hint: "rear를 먼저 올리고 그 위치에 넣습니다." },
+          { answer: "++front", hint: "front를 먼저 올리고 그 위치에서 꺼냅니다." },
+        ]
+      },
+      py: {
+        code: [
+          "SIZE = 5",
+          "Queue = [None] * SIZE",
+          "front = rear = -1",
+          "",
+          "def isFull():",
+          "    return rear == __BLANK__ - 1",
+          "",
+          "def isEmpty():",
+          "    return rear == __BLANK__",
+          "",
+          "def enqueue(data):",
+          "    global rear",
+          "    if isFull(): print('포화'); return",
+          "    rear += __BLANK__",
+          "    Queue[rear] = data",
+        ],
+        blanks: [
+          { answer: "SIZE",  hint: "rear가 마지막 인덱스이면 가득 찼습니다." },
+          { answer: "front", hint: "front와 rear가 같으면 비어있습니다." },
+          { answer: "1",     hint: "rear를 한 칸 증가시킵니다." },
+        ]
+      }
+    },
+    {
+      title: "원형 큐 isFull/isEmpty",
+      desc: "원형 큐에서 포화/공백 상태를 확인하는 함수입니다.",
+      c: {
+        code: [
+          "int isFull(QueueType* q) {",
+          "    return q->front == (q->rear + __BLANK__) % MAX;",
+          "}",
+          "",
+          "int isEmpty(QueueType* q) {",
+          "    return q->front == __BLANK__;",
+          "}",
+          "",
+          "// 원형 큐는 공백 1칸을 남겨 공백/포화를 구분합니다.",
+          "// front == rear          → 공백",
+          "// front == (rear+1)%MAX  → 포화",
+        ],
+        blanks: [
+          { answer: "1",       hint: "rear에서 한 칸 앞이 front이면 가득 찼습니다." },
+          { answer: "q->rear", hint: "front와 rear가 같으면 비어있습니다." },
+        ]
+      },
+      py: {
+        code: [
+          "SIZE = int(input('큐의 사이즈를 입력해 주세요'))",
+          "Queue = [None] * SIZE",
+          "front = rear = 0",
+          "",
+          "def isFull():",
+          "    return front == (rear + __BLANK__) % SIZE",
+          "",
+          "def isEmpty():",
+          "    return rear == __BLANK__",
+          "",
+          "def enqueue(data):",
+          "    global rear",
+          "    if isFull(): print('포화'); return",
+          "    rear = (__BLANK__ + 1) % SIZE",
+          "    Queue[rear] = data",
+        ],
+        blanks: [
+          { answer: "1",     hint: "rear+1이 front이면 포화 상태입니다." },
+          { answer: "front", hint: "front와 rear가 같으면 공백 상태입니다." },
+          { answer: "rear",  hint: "rear를 원형으로 한 칸 앞으로 이동합니다." },
+        ]
+      }
+    },
+  ],
+
+  // ===================== 버블 정렬 =====================
+  "버블 정렬": [
+    {
+      title: "개선된 버블 정렬 (improvedBubbleSort)",
+      desc: "교환이 없으면 조기 종료하는 개선된 버블 정렬 함수입니다.",
+      py: {
+        code: [
+          "def improvedBubbleSort(arr):",
+          "    SIZE = len(arr)",
+          "    for i in range(SIZE - __BLANK__):",
+          "        swapped = False",
+          "        for k in range(SIZE - 1 - __BLANK__):",
+          "            if arr[k] > arr[k + 1]:",
+          "                arr[k], arr[k+1] = arr[__BLANK__], arr[k]",
+          "                swapped = True",
+          "        if not __BLANK__:",
+          "            print('교환 없어 조기 종료')",
+          "            break",
+          "    return arr",
+        ],
+        blanks: [
+          { answer: "1",       hint: "마지막 1개는 자동으로 정렬됩니다." },
+          { answer: "i",       hint: "매 단계마다 뒤쪽은 이미 정렬됩니다." },
+          { answer: "k+1",     hint: "두 값을 교환합니다 (파이썬 다중 할당)." },
+          { answer: "swapped", hint: "교환이 없으면 이미 정렬된 것입니다." },
+        ]
+      },
+      c: {
+        code: [
+          "void bubbleSort(int arr[], int n) {",
+          "    for (int i = 0; i < n - __BLANK__; i++) {",
+          "        int swapped = 0;",
+          "        for (int k = 0; k < n - 1 - __BLANK__; k++) {",
+          "            if (arr[k] > arr[k + 1]) {",
+          "                int temp = arr[k];",
+          "                arr[k] = arr[__BLANK__];",
+          "                arr[k + 1] = temp;",
+          "                swapped = 1;",
+          "            }",
+          "        }",
+          "        if (!__BLANK__) break;",
+          "    }",
+          "}",
+        ],
+        blanks: [
+          { answer: "1",       hint: "n-1번만 반복하면 됩니다." },
+          { answer: "i",       hint: "매 단계마다 뒤쪽은 이미 정렬됩니다." },
+          { answer: "k + 1",   hint: "오른쪽 값을 왼쪽으로 가져옵니다." },
+          { answer: "swapped", hint: "교환이 없으면 정렬이 완료된 것입니다." },
+        ]
+      }
+    },
+    {
+      title: "선택 정렬 (selectionSort)",
+      desc: "매 단계에서 최솟값을 선택해 앞으로 보내는 정렬 함수입니다.",
+      c: {
+        code: [
+          "void selectionSort(int arr[], int n) {",
+          "    for (int i = 0; i < n - 1; i++) {",
+          "        int min_idx = __BLANK__;",
+          "        for (int j = i + 1; j < n; j++) {",
+          "            if (arr[j] < arr[__BLANK__])",
+          "                min_idx = j;",
+          "        }",
+          "        int temp = arr[i];",
+          "        arr[i] = arr[__BLANK__];",
+          "        arr[min_idx] = __BLANK__;",
+          "    }",
+          "}",
+        ],
+        blanks: [
+          { answer: "i",       hint: "현재 위치를 최솟값 위치로 초기화합니다." },
+          { answer: "min_idx", hint: "현재 최솟값과 비교합니다." },
+          { answer: "min_idx", hint: "최솟값을 현재 위치로 가져옵니다." },
+          { answer: "temp",    hint: "원래 있던 값을 최솟값 자리에 넣습니다." },
+        ]
+      },
+      py: {
+        code: [
+          "def selectionSort(arr):",
+          "    n = len(arr)",
+          "    for i in range(n - 1):",
+          "        min_idx = __BLANK__",
+          "        for j in range(i + 1, n):",
+          "            if arr[j] < arr[__BLANK__]:",
+          "                min_idx = j",
+          "        arr[i], arr[__BLANK__] = arr[min_idx], arr[i]",
+          "    return arr",
+        ],
+        blanks: [
+          { answer: "i",       hint: "현재 위치를 최솟값 인덱스로 초기화합니다." },
+          { answer: "min_idx", hint: "현재까지의 최솟값과 비교합니다." },
+          { answer: "min_idx", hint: "최솟값 위치와 현재 위치를 교환합니다." },
+        ]
+      }
+    },
+  ],
+
+  // ===================== 데크 =====================
+  "데크": [
+    {
+      title: "데크 add_rear / delete_front",
+      desc: "데크(Deque)의 맨 뒤 삽입과 맨 앞 삭제 함수입니다.",
+      py: {
+        code: [
+          "def add_rear(data):",
+          "    global rear, front",
+          "    if isFull(): print('포화'); return",
+          "    rear += __BLANK__",
+          "    Queue[rear] = data",
+          "    if isEmpty(): front += 1  # 처음 삽입 시 front 보정",
+          "",
+          "def delete_front():",
+          "    global rear, front",
+          "    if isEmpty(): print('공백'); return '없음'",
+          "    delete_data = Queue[__BLANK__]",
+          "    Queue[front] = None",
+          "    for i in range(front, rear):",
+          "        Queue[i] = Queue[__BLANK__]",
+          "    Queue[rear] = None",
+          "    rear -= __BLANK__",
+          "    return delete_data",
+        ],
+        blanks: [
+          { answer: "1",      hint: "rear를 한 칸 증가시킵니다." },
+          { answer: "front",  hint: "맨 앞 데이터를 꺼냅니다." },
+          { answer: "i+1",    hint: "앞으로 한 칸씩 당겨옵니다." },
+          { answer: "1",      hint: "rear를 한 칸 줄입니다." },
+        ]
+      },
+      c: {
+        code: [
+          "void add_rear(DeqType* d, int data) {",
+          "    if (d->rear == SIZE - 1) { printf(\"포화\\n\"); return; }",
+          "    d->rear += __BLANK__;",
+          "    d->Queue[d->rear] = data;",
+          "}",
+          "",
+          "int delete_front(DeqType* d) {",
+          "    if (d->front == -1) { printf(\"공백\\n\"); return -1; }",
+          "    int data = d->Queue[__BLANK__];",
+          "    d->Queue[d->front] = 0;",
+          "    for (int i = d->front; i < d->rear; i++)",
+          "        d->Queue[i] = d->Queue[__BLANK__];",
+          "    d->rear -= __BLANK__;",
+          "    return data;",
+          "}",
+        ],
+        blanks: [
+          { answer: "1",          hint: "rear를 한 칸 증가시킵니다." },
+          { answer: "d->front",   hint: "맨 앞 데이터를 꺼냅니다." },
+          { answer: "i + 1",      hint: "앞으로 한 칸씩 당겨옵니다." },
+          { answer: "1",          hint: "rear를 한 칸 줄입니다." },
+        ]
+      }
+    },
+    {
+      title: "데크 add_front / delete_rear",
+      desc: "데크(Deque)의 맨 앞 삽입과 맨 뒤 삭제 함수입니다.",
+      py: {
+        code: [
+          "def add_front(data):",
+          "    global rear, front",
+          "    if isFull(): print('포화'); return",
+          "    if isEmpty(): front += 1",
+          "    for i in range(rear, front - __BLANK__, -1):",
+          "        Queue[i + 1] = Queue[i]",
+          "    rear += 1",
+          "    Queue[__BLANK__] = data",
+          "",
+          "def delete_rear():",
+          "    global rear, front",
+          "    if isEmpty(): print('공백'); return '없음'",
+          "    delete_data = Queue[__BLANK__]",
+          "    Queue[rear] = None",
+          "    rear -= __BLANK__",
+          "    return delete_data",
+        ],
+        blanks: [
+          { answer: "1",     hint: "front-1까지 반복합니다." },
+          { answer: "front", hint: "맨 앞 위치에 새 데이터를 넣습니다." },
+          { answer: "rear",  hint: "맨 뒤 데이터를 꺼냅니다." },
+          { answer: "1",     hint: "rear를 한 칸 줄입니다." },
+        ]
+      },
+      c: {
+        code: [
+          "int delete_rear(DeqType* d) {",
+          "    if (d->rear == -1) { printf(\"공백\\n\"); return -1; }",
+          "    int data = d->Queue[__BLANK__];",
+          "    d->Queue[d->rear] = 0;",
+          "    d->rear -= __BLANK__;",
+          "    if (d->rear < d->front) d->front = d->rear = -1;",
+          "    return data;",
+          "}",
+        ],
+        blanks: [
+          { answer: "d->rear", hint: "맨 뒤 데이터를 꺼냅니다." },
+          { answer: "1",       hint: "rear를 한 칸 줄입니다." },
+        ]
+      }
+    },
+  ],
+
+}; // ★ PROBLEMS 객체 끝. 여기 위에 새 단원 추가하세요 ★
+
+/* ============================================================
+   2. 상태 변수 (앱의 현재 상태를 저장)
+   ============================================================ */
+let currentLang    = 'c';     // 현재 언어 (c / py)
+let currentUnit    = null;    // 현재 선택된 단원명
+let currentQIndex  = 0;       // 현재 문제 번호 (0-based)
+let scored         = false;   // 채점 완료 여부
+let hintVisible    = false;   // 힌트 표시 여부
+let answerVisible  = false;   // 정답 표시 여부
+let isDark         = true;    // 다크모드 여부
+let wrongQuestions = [];      // 틀린 문제 목록 [{unit, qIdx, title}]
+let correctCount   = 0;       // 총 정답 수
+let totalGraded    = 0;       // 총 채점 횟수
+let blankCount     = 0;       // 현재 문제의 빈칸 수
+let randomMode     = false;   // 랜덤 빈칸 모드 여부
+let difficultyPct  = 40;      // 랜덤 모드 빈칸 비율 (%)
+let randomBlanks   = [];      // 랜덤 모드에서 생성된 [{lineIdx, tokenIdx, answer, hint}]
+
+/* ============================================================
+   랜덤 빈칸 생성 유틸리티
+   ============================================================ */
+
+/**
+ * 코드 라인 배열(원본 코드, __BLANK__ 없는 버전)에서
+ * 의미 있는 토큰을 랜덤으로 골라 빈칸을 만드는 함수.
+ *
+ * @param {string[]} rawLines  - 원본 코드 라인 배열 (빈칸 없는 상태)
+ * @param {number}   pct       - 토큰 중 빈칸으로 만들 비율 (0~100)
+ * @returns {{ lines: string[], blanks: {answer:string, hint:string}[] }}
+ *   - lines: __BLANK__ 삽입된 라인 배열
+ *   - blanks: 빈칸 정답/힌트 배열
+ */
+function generateRandomBlanks(rawLines, pct) {
+  // 빈칸으로 만들면 안 되는 토큰 목록 (구조 키워드 등)
+  const SKIP_TOKENS = new Set([
+    'if','else','elif','while','for','return','def','class','struct',
+    'typedef','void','int','char','float','double','long','unsigned',
+    'printf','print','import','from','global','break','continue',
+    'True','False','None','NULL','and','or','not','in','is',
+    '#include','#define',
+    '{','}','(',')',';',',','[',']',':','->','.','"',
+    '','//','/*','*/',
+  ]);
+
+  // 의미 있는 코드 토큰만 추출
+  // 각 항목: { lineIdx, start, end, token }
+  const candidates = [];
+
+  rawLines.forEach((line, lineIdx) => {
+    const trimmed = line.trim();
+    // 주석 라인, 빈 줄, 순수 중괄호 라인은 건너뜀
+    if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('#')
+        || trimmed === '{' || trimmed === '}') return;
+
+    // 토큰 분리: 단어(숫자 포함) + 연산자 패턴
+    const tokenRe = /[A-Za-z_][A-Za-z0-9_]*|\d+|->|==|!=|<=|>=|\+\+|--|&&|\|\|/g;
+    let m;
+    while ((m = tokenRe.exec(line)) !== null) {
+      const tok = m[0];
+      if (!SKIP_TOKENS.has(tok) && tok.length >= 1) {
+        candidates.push({ lineIdx, start: m.index, end: m.index + tok.length, token: tok });
+      }
+    }
+  });
+
+  if (candidates.length === 0) {
+    return { lines: rawLines.slice(), blanks: [] };
+  }
+
+  // 랜덤 셔플 후 비율만큼 선택
+  const shuffled = candidates.sort(() => Math.random() - 0.5);
+  const pickCount = Math.max(1, Math.round(candidates.length * pct / 100));
+  const picked = shuffled.slice(0, pickCount);
+
+  // 같은 줄에서 뒤에서부터 교체해야 인덱스 오염 없음
+  // lineIdx별로 그룹화 후 start 내림차순 정렬
+  const byLine = {};
+  picked.forEach(p => {
+    if (!byLine[p.lineIdx]) byLine[p.lineIdx] = [];
+    byLine[p.lineIdx].push(p);
+  });
+
+  // 빈칸 순서(위→아래, 왼→오른) 정렬
+  const ordered = picked.slice().sort((a, b) =>
+    a.lineIdx !== b.lineIdx ? a.lineIdx - b.lineIdx : a.start - b.start
+  );
+
+  const newLines = rawLines.slice();
+  Object.entries(byLine).forEach(([li, tokens]) => {
+    let line = newLines[+li];
+    // 뒤에서부터 교체
+    tokens.sort((a, b) => b.start - a.start).forEach(t => {
+      line = line.slice(0, t.start) + '__BLANK__' + line.slice(t.end);
+    });
+    newLines[+li] = line;
+  });
+
+  // blanks 배열: 위→아래, 왼→오른 순서
+  const blanks = ordered.map(p => ({
+    answer: p.token,
+    hint: `"${p.token}" — 줄 ${p.lineIdx + 1}의 빈칸입니다.`,
+  }));
+
+  return { lines: newLines, blanks };
+}
+
+/* ============================================================
+   3. 렌더링 함수
+   ============================================================ */
+
+/**
+ * 단원 카드 그리드 렌더링 (시작 화면)
+ */
+function renderUnitGrid() {
+  const icons = {
+    "이진 탐색 트리":   "🌳",
+    "그래프 인접 행렬": "🔷",
+    "그래프 인접 리스트":"🔗",
+    "단순 연결 리스트": "📎",
+    "원형 연결 리스트": "⭕",
+    "이중 연결 리스트": "↔️",
+    "스택":             "📚",
+    "큐":               "🚶",
+    "버블 정렬":        "🫧",
+    "데크":             "↕️",
+  };
+  const grid = document.getElementById('unit-grid');
+  grid.innerHTML = '';
+  for (const [unitName, problems] of Object.entries(PROBLEMS)) {
+    // 현재 언어에서 사용 가능한 문제 수 계산
+    const available = problems.filter(p => p[currentLang]).length;
+    const card = document.createElement('div');
+    card.className = 'unit-card';
+    card.innerHTML = `
+      <div class="icon">${icons[unitName] || '📝'}</div>
+      <div>${unitName}</div>
+      <div class="q-count">${available}문제</div>
+    `;
+    card.onclick = () => startUnit(unitName);
+    grid.appendChild(card);
+  }
+}
+
+/**
+ * 사이드바 단원 목록 렌더링
+ */
+function renderSidebar() {
+  const container = document.getElementById('sidebar-units');
+  container.innerHTML = '';
+  for (const [unitName, problems] of Object.entries(PROBLEMS)) {
+    const available = problems.filter(p => p[currentLang]).length;
+    const btn = document.createElement('button');
+    btn.className = 'unit-btn' + (unitName === currentUnit ? ' active' : '');
+    btn.innerHTML = `${unitName} <span class="unit-badge">${available}</span>`;
+    btn.onclick = () => startUnit(unitName);
+    container.appendChild(btn);
+  }
+}
+
+/**
+ * __BLANK__ 자리를 정답으로 복원해 원본 코드 라인 배열을 얻는 함수
+ */
+function restoreRawCode(codeLines, blanks) {
+  let bi = 0;
+  return codeLines.map(line => {
+    while (line.includes('__BLANK__') && bi < blanks.length) {
+      line = line.replace('__BLANK__', blanks[bi].answer);
+      bi++;
+    }
+    return line;
+  });
+}
+
+/**
+ * 코드 문제 렌더링 (핵심 함수)
+ * ▶ 일반 모드: 문제 데이터의 __BLANK__를 그대로 빈칸으로 사용
+ * ▶ 랜덤 모드: 원본 코드를 복원한 뒤 difficultyPct% 비율로 랜덤 빈칸 생성
+ */
+function renderQuestion() {
+  const problems = PROBLEMS[currentUnit];
+  const q = problems[currentQIndex];
+  const langData = q[currentLang];
+
+  if (!langData) {
+    document.getElementById('code-body').innerHTML =
+      '<div style="color:#8892a4;padding:20px;">이 언어의 문제가 없습니다.</div>';
+    return;
+  }
+
+  // 문제 헤더 업데이트
+  const available = problems.filter(p => p[currentLang]);
+  const qRealIdx = problems.filter((p, i) => i <= currentQIndex && p[currentLang]).length;
+  document.getElementById('q-num').textContent = `Q${currentQIndex + 1} / ${problems.length}`;
+  document.getElementById('q-title').textContent = q.title;
+  document.getElementById('q-desc').textContent = q.desc;
+  document.getElementById('editor-tab').textContent = currentLang === 'c' ? 'main.c' : 'main.py';
+
+  // 빈칸 인덱스 추적
+  let blankIdx = 0;
+  blankCount = langData.blanks.length;
+
+  const codeBody = document.getElementById('code-body');
+  codeBody.innerHTML = '';
+
+  langData.code.forEach((line, lineNum) => {
+    const lineEl = document.createElement('div');
+    lineEl.className = 'code-line';
+
+    // 줄 번호
+    const numEl = document.createElement('span');
+    numEl.className = 'line-num';
+    numEl.textContent = lineNum + 1;
+    lineEl.appendChild(numEl);
+
+    // 코드 내용
+    const contentEl = document.createElement('span');
+    contentEl.className = 'code-content';
+
+    if (line.includes('__BLANK__')) {
+      // 빈칸이 포함된 줄 처리
+      const parts = line.split('__BLANK__');
+      parts.forEach((part, i) => {
+        // 텍스트 파트 (신택스 하이라이팅 적용)
+        if (part) {
+          const span = document.createElement('span');
+          span.innerHTML = applySyntax(part);
+          contentEl.appendChild(span);
+        }
+        // 빈칸 input 생성
+        if (i < parts.length - 1) {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'blank-input';
+          input.dataset.blankIdx = blankIdx;
+          input.placeholder = '?';
+          // 빈칸 너비: 정답 길이 기반으로 자동 조절
+          const ansLen = langData.blanks[blankIdx]?.answer?.length || 8;
+          input.style.width = Math.max(60, ansLen * 10) + 'px';
+          // Tab 키로 다음 빈칸으로 이동
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+              e.preventDefault();
+              const nextIdx = blankIdx + 1;
+              const nextInput = document.querySelector(`.blank-input[data-blank-idx="${nextIdx}"]`);
+              if (nextInput) nextInput.focus();
+            }
+            if (e.key === 'Enter') grade();
+          });
+          contentEl.appendChild(input);
+          blankIdx++;
+        }
+      });
+    } else {
+      // 일반 줄 (신택스 하이라이팅)
+      contentEl.innerHTML = applySyntax(line);
+    }
+
+    lineEl.appendChild(contentEl);
+    codeBody.appendChild(lineEl);
+  });
+
+  // 채점/힌트/정답 상태 초기화
+  scored = false;
+  hintVisible = false;
+  answerVisible = false;
+  document.getElementById('hint-btn').style.display = 'none';
+  document.getElementById('answer-btn').style.display = 'none';
+  document.getElementById('hint-box').className = 'hint-box';
+  document.getElementById('hint-box').textContent = '채점 후 오답이 있으면 힌트 버튼이 나타납니다.';
+  document.getElementById('answer-box').className = 'answer-box';
+  document.getElementById('answer-box').textContent = '채점 후 정답 보기 버튼을 누르세요.';
+
+  // 첫 번째 빈칸에 포커스
+  setTimeout(() => {
+    const first = document.querySelector('.blank-input');
+    if (first) first.focus();
+  }, 100);
+}
+
+/**
+ * 간단한 신택스 하이라이팅 함수
+ * C언어 / Python 키워드에 색상을 입힙니다.
+ */
+function applySyntax(code) {
+  // HTML 특수문자 이스케이프
+  let out = code
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  // 주석
+  out = out.replace(/(\/\/.*$)/gm, '<span class="cm">$1</span>');
+  out = out.replace(/(#.*$)/gm, (m) => {
+    if (m.startsWith('#include') || m.startsWith('#define')) return m;
+    return `<span class="cm">${m}</span>`;
+  });
+
+  // 문자열
+  out = out.replace(/(".*?")/g, '<span class="st">$1</span>');
+
+  // C 키워드
+  const cKws = ['if','else','while','for','return','int','char','void','struct','typedef','NULL','TRUE','FALSE','sizeof','malloc','free','printf','NULL'];
+  // Python 키워드
+  const pyKws = ['def','if','else','elif','while','for','return','None','True','False','not','and','or','in','is','import','from','class','print','global','break','continue','range','len','end','append','get','put'];
+
+  const kws = [...new Set([...cKws, ...pyKws])];
+  kws.forEach(kw => {
+    const re = new RegExp(`\\b(${kw})\\b`, 'g');
+    out = out.replace(re, '<span class="kw">$1</span>');
+  });
+
+  // 숫자
+  out = out.replace(/\b(\d+)\b/g, '<span class="nm">$1</span>');
+
+  // 화살표, 포인터 연산자
+  out = out.replace(/(->|==|!=|&lt;=|&gt;=|\+=|-=|\*=|\/=|%=)/g, '<span class="op">$1</span>');
+
+  // 함수명 (단어 다음에 '(' 오는 경우)
+  out = out.replace(/\b([a-zA-Z_][a-zA-Z0-9_]*)(?=\s*\()/g, (match) => {
+    if (['if','while','for','else','return','sizeof','printf'].includes(match)) return match;
+    return `<span class="fn">${match}</span>`;
+  });
+
+  return out;
+}
+
+/* ============================================================
+   4. 채점 & 힌트 함수
+   ============================================================ */
+
+/**
+ * 정답 비교 함수
+ * - 앞뒤 공백 제거
+ * - 내부 공백 정규화 (공백 여러 개 → 공백 하나)
+ * 예: "root == NULL" == "root==NULL" → true
+ */
+function compareAnswer(userInput, correctAnswer) {
+  const normalize = (s) => s.trim().replace(/\s+/g, ' ');
+  return normalize(userInput) === normalize(correctAnswer);
+}
+
+/**
+ * 채점 실행 함수
+ */
+function grade() {
+  const q = PROBLEMS[currentUnit][currentQIndex];
+  const langData = q[currentLang];
+  const inputs = document.querySelectorAll('.blank-input');
+
+  let allCorrect = true;
+  let wrongBlanks = [];
+
+  inputs.forEach((input, i) => {
+    const correct = langData.blanks[i]?.answer || '';
+    const isRight = compareAnswer(input.value, correct);
+    input.classList.remove('correct', 'wrong');
+    if (isRight) {
+      input.classList.add('correct');
+    } else {
+      input.classList.add('wrong');
+      allCorrect = false;
+      wrongBlanks.push(i);
+    }
+  });
+
+  scored = true;
+  totalGraded++;
+
+  if (allCorrect) {
+    correctCount++;
+    showToast('🎉 모두 정답입니다!');
+    // 틀린 문제에서 제거
+    wrongQuestions = wrongQuestions.filter(
+      w => !(w.unit === currentUnit && w.qIdx === currentQIndex)
+    );
+  } else {
+    showToast(`❌ ${wrongBlanks.length}개 오답. 힌트를 확인해보세요!`);
+    // 틀린 문제 등록
+    const exists = wrongQuestions.find(w => w.unit === currentUnit && w.qIdx === currentQIndex);
+    if (!exists) {
+      wrongQuestions.push({ unit: currentUnit, qIdx: currentQIndex, title: q.title });
+    }
+    // 힌트/정답 버튼 표시
+    document.getElementById('hint-btn').style.display = '';
+    document.getElementById('answer-btn').style.display = '';
+  }
+
+  updateScore();
+  renderWrongList();
+}
+
+/**
+ * 힌트 토글 함수
+ */
+function toggleHint() {
+  const q = PROBLEMS[currentUnit][currentQIndex];
+  const langData = q[currentLang];
+  const box = document.getElementById('hint-box');
+  hintVisible = !hintVisible;
+  if (hintVisible) {
+    const hints = langData.blanks.map((b, i) => `빈칸${i+1}: ${b.hint}`).join('\n');
+    box.textContent = hints;
+    box.className = 'hint-box visible';
+  } else {
+    box.textContent = '채점 후 오답이 있으면 힌트 버튼이 나타납니다.';
+    box.className = 'hint-box';
+  }
+}
+
+/**
+ * 정답 보기 토글 함수
+ */
+function toggleAnswer() {
+  const q = PROBLEMS[currentUnit][currentQIndex];
+  const langData = q[currentLang];
+  const box = document.getElementById('answer-box');
+  answerVisible = !answerVisible;
+  if (answerVisible) {
+    const answers = langData.blanks.map((b, i) => `빈칸${i+1}: ${b.answer}`).join('\n');
+    box.textContent = answers;
+    box.className = 'answer-box visible';
+  } else {
+    box.textContent = '채점 후 정답 보기 버튼을 누르세요.';
+    box.className = 'answer-box';
+  }
+}
+
+/* ============================================================
+   5. 이동 & UI 함수
+   ============================================================ */
+
+/** 단원 시작 */
+function startUnit(unitName) {
+  currentUnit = unitName;
+  currentQIndex = 0;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('study-screen').style.display = 'contents';
+  renderSidebar();
+  renderQuestion();
+}
+
+/** 다음 문제 */
+function nextQ() {
+  const problems = PROBLEMS[currentUnit];
+  if (currentQIndex < problems.length - 1) {
+    currentQIndex++;
+    renderQuestion();
+  } else {
+    showToast('마지막 문제입니다!');
+  }
+}
+
+/** 이전 문제 */
+function prevQ() {
+  if (currentQIndex > 0) {
+    currentQIndex--;
+    renderQuestion();
+  } else {
+    showToast('첫 번째 문제입니다!');
+  }
+}
+
+/** 다시 풀기 */
+function resetQ() {
+  const inputs = document.querySelectorAll('.blank-input');
+  inputs.forEach(input => {
+    input.value = '';
+    input.classList.remove('correct', 'wrong');
+  });
+  scored = false;
+  hintVisible = false;
+  answerVisible = false;
+  document.getElementById('hint-btn').style.display = 'none';
+  document.getElementById('answer-btn').style.display = 'none';
+  document.getElementById('hint-box').className = 'hint-box';
+  document.getElementById('hint-box').textContent = '채점 후 오답이 있으면 힌트 버튼이 나타납니다.';
+  document.getElementById('answer-box').className = 'answer-box';
+  document.getElementById('answer-box').textContent = '채점 후 정답 보기 버튼을 누르세요.';
+  const first = document.querySelector('.blank-input');
+  if (first) first.focus();
+}
+
+/** 코드 복사 */
+function copyCode() {
+  const q = PROBLEMS[currentUnit][currentQIndex];
+  const langData = q[currentLang];
+  if (!langData) return;
+  const text = langData.code.join('\n');
+  navigator.clipboard.writeText(text).then(() => showToast('📋 코드가 복사되었습니다!'));
+}
+
+/** 언어 전환 */
+function switchLang(lang) {
+  currentLang = lang;
+  document.getElementById('btn-c').classList.toggle('active', lang === 'c');
+  document.getElementById('btn-py').classList.toggle('active', lang === 'py');
+  // 시작화면이면 카드만 업데이트
+  if (!currentUnit) {
+    renderUnitGrid();
+    return;
+  }
+  renderQuestion();
+  renderSidebar();
+}
+
+/** 다크모드 토글 */
+function toggleDark() {
+  isDark = !isDark;
+  document.body.classList.toggle('dark', isDark);
+  document.getElementById('dark-toggle').textContent = isDark ? '☀️ 라이트모드' : '🌙 다크모드';
+}
+
+/** 점수 업데이트 */
+function updateScore() {
+  const pct = totalGraded === 0 ? 0 : Math.round(correctCount / totalGraded * 100);
+  document.getElementById('score-display').textContent = pct + '%';
+  document.getElementById('score-sub').textContent = `${correctCount} / ${totalGraded} 문제 정답`;
+  document.getElementById('score-bar').style.width = pct + '%';
+}
+
+/** 틀린 문제 목록 렌더링 */
+function renderWrongList() {
+  const list = document.getElementById('wrong-list');
+  if (wrongQuestions.length === 0) {
+    list.innerHTML = '<div class="empty-state">아직 틀린 문제가 없어요!</div>';
+    return;
+  }
+  list.innerHTML = wrongQuestions.map((w, i) => `
+    <div class="wrong-item">
+      <span>${w.unit} · ${w.title}</span>
+      <button onclick="goToWrong(${i})">풀기</button>
+    </div>
+  `).join('');
+}
+
+/** 틀린 문제로 이동 */
+function goToWrong(idx) {
+  const w = wrongQuestions[idx];
+  currentUnit = w.unit;
+  currentQIndex = w.qIdx;
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('study-screen').style.display = 'contents';
+  renderSidebar();
+  renderQuestion();
+}
+
+/** 토스트 알림 */
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+/* ============================================================
+   6. 초기화
+   ============================================================ */
+window.onload = () => {
+  // 기본 다크모드 적용
+  document.body.classList.add('dark');
+  renderUnitGrid();
+  updateScore();
+};
+</script>
+</body>
+</html>
